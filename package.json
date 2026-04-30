@@ -1,0 +1,14 @@
+{
+  "name": "ridesharing-postman-tests",
+  "version": "1.0.0",
+  "private": true,
+  "devDependencies": {
+    "newman": "^5.0.0"
+  },
+  "scripts": {
+    "postman:test": "newman run postman/RideSharing.postman_collection.json -e postman/RideSharing.postman_environment.json --reporters cli,json --reporter-json-export postman/newman-report.json",
+    "frontend:install": "cd FrontEnd && npm install",
+    "frontend:dev": "cd FrontEnd && npm run dev",
+    "frontend:build": "cd FrontEnd && npm run build"
+  }
+}

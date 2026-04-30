@@ -7,7 +7,7 @@
             "version": "2"
         },
         "ghcr.io/devcontainers/features/powershell:1": {
-            "version": "latest"
+            "version": "latest" 
         },
         "ghcr.io/azure/azure-dev/azd:0": {
             "version": "latest"
@@ -17,6 +17,9 @@
             "version": "none",
             "dotnetRuntimeVersions": "10.0",
             "aspNetCoreRuntimeVersions": "10.0"
+        },
+        "ghcr.io/devcontainers/features/node:1": {
+            "version": "18"
         }
     },
     "customizations": {

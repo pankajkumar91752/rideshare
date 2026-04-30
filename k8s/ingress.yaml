@@ -1,0 +1,60 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ride-sharing-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  rules:
+  - host: ridesharing.local
+    http:
+      paths:
+      - path: /rider
+        pathType: Prefix
+        backend:
+          service:
+            name: rider-service
+            port:
+              number: 80
+      - path: /driver
+        pathType: Prefix
+        backend:
+          service:
+            name: driver-service
+            port:
+              number: 80
+      - path: /trip
+        pathType: Prefix
+        backend:
+          service:
+            name: trip-service
+            port:
+              number: 80
+      - path: /location
+        pathType: Prefix
+        backend:
+          service:
+            name: location-service
+            port:
+              number: 80
+      - path: /pricing
+        pathType: Prefix
+        backend:
+          service:
+            name: pricing-service
+            port:
+              number: 80
+      - path: /notification
+        pathType: Prefix
+        backend:
+          service:
+            name: notification-service
+            port:
+              number: 80
+      - path: /analytics
+        pathType: Prefix
+        backend:
+          service:
+            name: analytics-service
+            port:
+              number: 80

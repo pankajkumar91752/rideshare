@@ -1,0 +1,266 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - ridesharing-net
+
+  dapr-placement:
+    image: daprio/placement
+    ports:
+      - "50005:50005"
+    networks:
+      - ridesharing-net
+
+  rider-service:
+    build:
+      context: ./src
+      dockerfile: RiderService/Dockerfile
+    ports:
+      - "5101:80"
+    environment:
+      - ASPNETCORE_URLS=http://+:80
+    depends_on:
+      - redis
+    networks:
+      - ridesharing-net
+
+  rider-service-sidecar:
+    image: daprio/daprd:latest
+    network_mode: service:rider-service
+    depends_on:
+      - rider-service
+      - dapr-placement
+    command:
+      - ./daprd
+      - --app-id
+      - rider-service
+      - --app-port
+      - "80"
+      - --placement-host-address
+      - dapr-placement:50005
+      - --components-path
+      - /components
+    volumes:
+      - ./dapr/components:/components
+
+  driver-service:
+    build:
+      context: ./src
+      dockerfile: DriverService/Dockerfile
+    ports:
+      - "5102:80"
+    environment:
+      - ASPNETCORE_URLS=http://+:80
+    depends_on:
+      - redis
+    networks:
+      - ridesharing-net
+
+  driver-service-sidecar:
+    image: daprio/daprd:latest
+    network_mode: service:driver-service
+    depends_on:
+      - driver-service
+      - dapr-placement
+    command:
+      - ./daprd
+      - --app-id
+      - driver-service
+      - --app-port
+      - "80"
+      - --placement-host-address
+      - dapr-placement:50005
+      - --components-path
+      - /components
+    volumes:
+      - ./dapr/components:/components
+
+  trip-service:
+    build:
+      context: ./src
+      dockerfile: TripService/Dockerfile
+    ports:
+      - "5103:80"
+    environment:
+      - ASPNETCORE_URLS=http://+:80
+    depends_on:
+      - driver-service
+      - redis
+    networks:
+      - ridesharing-net
+
+  trip-service-sidecar:
+    image: daprio/daprd:latest
+    network_mode: service:trip-service
+    depends_on:
+      - trip-service
+      - dapr-placement
+    command:
+      - ./daprd
+      - --app-id
+      - trip-service
+      - --app-port
+      - "80"
+      - --placement-host-address
+      - dapr-placement:50005
+      - --components-path
+      - /components
+    volumes:
+      - ./dapr/components:/components
+
+  location-service:
+    build:
+      context: ./src
+      dockerfile: LocationService/Dockerfile
+    ports:
+      - "5104:80"
+    environment:
+      - ASPNETCORE_URLS=http://+:80
+    depends_on:
+      - redis
+    networks:
+      - ridesharing-net
+
+  location-service-sidecar:
+    image: daprio/daprd:latest
+    network_mode: service:location-service
+    depends_on:
+      - location-service
+      - dapr-placement
+    command:
+      - ./daprd
+      - --app-id
+      - location-service
+      - --app-port
+      - "80"
+      - --placement-host-address
+      - dapr-placement:50005
+      - --components-path
+      - /components
+    volumes:
+      - ./dapr/components:/components
+
+  pricing-service:
+    build:
+      context: ./src
+      dockerfile: PricingService/Dockerfile
+    ports:
+      - "5105:80"
+    environment:
+      - ASPNETCORE_URLS=http://+:80
+    depends_on:
+      - redis
+    networks:
+      - ridesharing-net
+
+  pricing-service-sidecar:
+    image: daprio/daprd:latest
+    network_mode: service:pricing-service
+    depends_on:
+      - pricing-service
+      - dapr-placement
+    command:
+      - ./daprd
+      - --app-id
+      - pricing-service
+      - --app-port
+      - "80"
+      - --placement-host-address
+      - dapr-placement:50005
+      - --components-path
+      - /components
+    volumes:
+      - ./dapr/components:/components
+
+  notification-service:
+    build:
+      context: ./src
+      dockerfile: NotificationService/Dockerfile
+    ports:
+      - "5106:80"
+    environment:
+      - ASPNETCORE_URLS=http://+:80
+    depends_on:
+      - redis
+    networks:
+      - ridesharing-net
+
+  notification-service-sidecar:
+    image: daprio/daprd:latest
+    network_mode: service:notification-service
+    depends_on:
+      - notification-service
+      - dapr-placement
+    command:
+      - ./daprd
+      - --app-id
+      - notification-service
+      - --app-port
+      - "80"
+      - --placement-host-address
+      - dapr-placement:50005
+      - --components-path
+      - /components
+    volumes:
+      - ./dapr/components:/components
+
+  analytics-service:
+    build:
+      context: ./src
+      dockerfile: AnalyticsService/Dockerfile
+    ports:
+      - "5107:80"
+    environment:
+      - ASPNETCORE_URLS=http://+:80
+    depends_on:
+      - redis
+    networks:
+      - ridesharing-net
+
+  analytics-service-sidecar:
+    image: daprio/daprd:latest
+    network_mode: service:analytics-service
+    depends_on:
+      - analytics-service
+      - dapr-placement
+    command:
+      - ./daprd
+      - --app-id
+      - analytics-service
+      - --app-port
+      - "80"
+      - --placement-host-address
+      - dapr-placement:50005
+      - --components-path
+      - /components
+    volumes:
+      - ./dapr/components:/components
+
+  frontend:
+    build:
+      context: ./FrontEnd
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_RIDER_API=http://rider-service:80
+      - VITE_DRIVER_API=http://driver-service:80
+      - VITE_TRIP_API=http://trip-service:80
+      - VITE_LOCATION_API=http://location-service:80
+      - VITE_NOTIFICATION_API=http://notification-service:80
+      - VITE_ANALYTICS_API=http://analytics-service:80
+    depends_on:
+      - rider-service
+      - driver-service
+      - trip-service
+      - location-service
+      - pricing-service
+      - notification-service
+      - analytics-service
+    networks:
+      - ridesharing-net
+
+networks:
+  ridesharing-net:
+    driver: bridge

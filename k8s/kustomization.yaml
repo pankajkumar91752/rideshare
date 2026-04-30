@@ -1,0 +1,20 @@
+resources:
+  - ride-sharing.yaml
+  - dapr-pubsub.yaml
+  - hpa-rider-service.yaml
+  - hpa-driver-service.yaml
+  - hpa-trip-service.yaml
+  - hpa-location-service.yaml
+  - hpa-pricing-service.yaml
+  - hpa-notification-service.yaml
+  - hpa-analytics-service.yaml
+  - netpol-rider-service.yaml
+  - netpol-driver-service.yaml
+  - netpol-trip-service.yaml
+  - netpol-location-service.yaml
+  - netpol-pricing-service.yaml
+  - netpol-notification-service.yaml
+  - netpol-analytics-service.yaml
+  - ingress.yaml
+  - configmap.yaml
+  - secret.yaml
